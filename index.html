@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#070a14">
+  <meta name="description" content="ECHO RING — Spin concentric neon rings to bounce the melody ball, shatter gold arcs, and play music with every ricochet.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ECHO RING">
+  <meta property="og:description" content="ECHO RING — Spin concentric neon rings to bounce the melody ball, shatter gold arcs, and play music with every ricochet.">
+  <title>ECHO RING</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./audio.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="brandTitle" dir="ltr">ECHO RING</strong>
+        <span class="byline" dir="ltr">by TaiOne</span>
+        <small id="version" class="ver-badge" dir="ltr"></small>
+      </div>
+      <div class="header-actions">
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="Toggle sound">🔊</button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="mode-bar" role="tablist" aria-label="Game mode">
+      <button id="modeEndless" class="mode-pill active" type="button" role="tab" aria-selected="true" data-i18n="modeEndless">Endless</button>
+      <button id="modeDaily" class="mode-pill" type="button" role="tab" aria-selected="false" data-i18n="modeDaily">Daily Melody</button>
+      <span id="melodyTag" class="melody-tag" dir="auto"></span>
+    </div>
+
+    <div id="challengeBanner" class="challenge-banner" hidden>
+      <span id="challengeText"></span>
+      <button id="exitChallenge" class="mini-btn" type="button" data-i18n="exitChallenge">Exit</button>
+    </div>
+
+    <section class="stage-wrap" aria-label="Game Arena">
+      <div class="hud-row">
+        <div class="hud-stat">
+          <span class="hud-label" data-i18n="hudRings">RINGS</span>
+          <output id="hudRingsVal" dir="ltr">0</output>
+        </div>
+        <div class="hud-stat hud-center">
+          <span class="hud-label" data-i18n="hudScore">SCORE</span>
+          <output id="hudScoreVal" dir="ltr">0</output>
+        </div>
+        <div class="hud-stat hud-right">
+          <span class="hud-label" data-i18n="hudMult">CHARGE</span>
+          <output id="hudMultVal" class="mult-val" dir="ltr">×1</output>
+        </div>
+      </div>
+
+      <canvas id="arena" width="600" height="600" aria-label="Echo Ring Canvas"></canvas>
+
+      <div class="hud-footer">
+        <span id="bestBadge" class="best-badge"></span>
+        <span id="controlHint" class="control-hint" data-i18n="controlHint">Drag or ← → to spin rings</span>
+      </div>
+
+      <!-- Ready / Intro Overlay -->
+      <div id="readyOverlay" class="overlay">
+        <div class="card intro-card">
+          <p class="eyebrow" data-i18n="introEyebrow">SINGLE-FINGER RHYTHM PHYSICS</p>
+          <h1 class="hero-title" data-i18n="introTitle">ECHO RING</h1>
+          <p class="intro-desc" data-i18n="introDesc">Spin the neon rings to bounce the melody ball. Charge your multiplier off solid walls, shatter the glowing gold arc before the ring crushes you, and avoid the fatal gap.</p>
+          <ul class="legend">
+            <li><span class="dot dot-wall"></span><span data-i18n="legWall">Solid Wall: Play note &amp; charge ×N</span></li>
+            <li><span class="dot dot-gold"></span><span data-i18n="legGold">Gold Arc: Shatter ring &amp; cash in</span></li>
+            <li><span class="dot dot-gap"></span><span data-i18n="legGap">Fatal Gap: Escape = Game Over</span></li>
+          </ul>
+          <button id="startBtn" class="primary-btn" type="button" data-i18n="startBtn">Play Now</button>
+        </div>
+      </div>
+
+      <!-- Game Over Result Card Overlay -->
+      <div id="overOverlay" class="overlay" hidden>
+        <div class="card result-card">
+          <div class="crest-wrap">
+            <canvas id="crestCanvas" width="144" height="144" aria-hidden="true"></canvas>
+            <div class="result-head">
+              <span id="deathTag" class="death-tag"></span>
+              <h2 id="resultHeadline" class="result-title"></h2>
+              <span id="newBestTag" class="new-best" hidden data-i18n="newBest">NEW BEST</span>
+            </div>
+          </div>
+
+          <div class="result-grid">
+            <div class="res-box">
+              <span class="res-label" data-i18n="hudRings">RINGS</span>
+              <strong id="resRings" dir="ltr">0</strong>
+            </div>
+            <div class="res-box">
+              <span class="res-label" data-i18n="hudScore">SCORE</span>
+              <strong id="resScore" dir="ltr">0</strong>
+            </div>
+            <div class="res-box">
+              <span class="res-label" data-i18n="resMaxMult">PEAK</span>
+              <strong id="resMaxMult" dir="ltr">×1</strong>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button id="retryBtn" class="primary-btn" type="button" data-i18n="retryBtn">Play Again</button>
+            <button id="challengeBtn" class="secondary-btn" type="button" data-i18n="copyChallenge">Copy Challenge Link</button>
+          </div>
+          <p id="copyFeedback" class="copy-feedback" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="help-game">
+      <h3 data-i18n="helpHowTitle">How to Play</h3>
+      <p data-i18n="helpHowBody">Swipe horizontally (or drag / press ← →) to spin the concentric rings. Every wall bounce plays the next note in the melody and charges your score multiplier. Aim the ball into the glowing gold arc to shatter the ring before it shrinks and crushes the ball. Never let the ball escape through the dark gap.</p>
+      <p data-i18n="helpChallengeBody">Challenge links encode your exact melody seed and drop your friend 2 rings before the ring where you fell.</p>
+    </div>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="echo-ring.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+    </footer>
+  </dialog>
+</body>
+</html>
