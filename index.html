@@ -31,11 +31,21 @@
       <div class="brand-group">
         <strong id="brandTitle" dir="ltr">ECHO RING</strong>
         <span class="byline" dir="ltr">by TaiOne</span>
-        <small id="version" class="ver-badge" dir="ltr"></small>
+        <small id="version" class="ver-text" dir="ltr"></small>
       </div>
       <div class="header-actions">
-        <button id="muteBtn" class="icon-btn" type="button" aria-label="Toggle sound">🔊</button>
-        <select id="language" aria-label="Language"></select>
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="Toggle sound">
+          <svg class="ico ico-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            <path d="M19 5a9.5 9.5 0 0 1 0 14"/>
+          </svg>
+          <svg class="ico ico-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="22" y1="9" x2="16" y2="15"/>
+            <line x1="16" y1="9" x2="22" y2="15"/>
+          </svg>
+        </button>
         <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -43,7 +53,14 @@
     <div class="mode-bar" role="tablist" aria-label="Game mode">
       <button id="modeEndless" class="mode-pill active" type="button" role="tab" aria-selected="true" data-i18n="modeEndless">Endless</button>
       <button id="modeDaily" class="mode-pill" type="button" role="tab" aria-selected="false" data-i18n="modeDaily">Daily Melody</button>
-      <span id="melodyTag" class="melody-tag" dir="auto"></span>
+      <div class="synth-meta">
+        <span id="melodyTag" class="melody-tag" dir="auto"></span>
+        <span id="synthLayers" class="synth-layers" aria-label="Synth layers">
+          <span class="layer-dot active" data-layer="1" data-i18n-title="layerMelody"></span>
+          <span class="layer-dot" data-layer="2" data-i18n-title="layerShimmer"></span>
+          <span class="layer-dot" data-layer="3" data-i18n-title="layerDrums"></span>
+        </span>
+      </div>
     </div>
 
     <div id="challengeBanner" class="challenge-banner" hidden>
@@ -69,24 +86,14 @@
 
       <canvas id="arena" width="600" height="600" aria-label="Echo Ring Canvas"></canvas>
 
+      <div id="readyCue" class="ready-cue">
+        <span class="ready-prompt" data-i18n="swipeLaunch">Swipe anywhere or ← → to launch</span>
+        <button id="startBtn" class="start-pill" type="button" data-i18n="startBtn">Play</button>
+      </div>
+
       <div class="hud-footer">
         <span id="bestBadge" class="best-badge"></span>
         <span id="controlHint" class="control-hint" data-i18n="controlHint">Drag or ← → to spin rings</span>
-      </div>
-
-      <!-- Ready / Intro Overlay -->
-      <div id="readyOverlay" class="overlay">
-        <div class="card intro-card">
-          <p class="eyebrow" data-i18n="introEyebrow">SINGLE-FINGER RHYTHM PHYSICS</p>
-          <h1 class="hero-title" data-i18n="introTitle">ECHO RING</h1>
-          <p class="intro-desc" data-i18n="introDesc">Spin the neon rings to bounce the melody ball. Charge your multiplier off solid walls, shatter the glowing gold arc before the ring crushes you, and avoid the fatal gap.</p>
-          <ul class="legend">
-            <li><span class="dot dot-wall"></span><span data-i18n="legWall">Solid Wall: Play note &amp; charge ×N</span></li>
-            <li><span class="dot dot-gold"></span><span data-i18n="legGold">Gold Arc: Shatter ring &amp; cash in</span></li>
-            <li><span class="dot dot-gap"></span><span data-i18n="legGap">Fatal Gap: Escape = Game Over</span></li>
-          </ul>
-          <button id="startBtn" class="primary-btn" type="button" data-i18n="startBtn">Play Now</button>
-        </div>
       </div>
 
       <!-- Game Over Result Card Overlay -->
@@ -118,8 +125,12 @@
 
           <div class="result-actions">
             <button id="retryBtn" class="primary-btn" type="button" data-i18n="retryBtn">Play Again</button>
-            <button id="challengeBtn" class="secondary-btn" type="button" data-i18n="copyChallenge">Copy Challenge Link</button>
+            <div class="secondary-row">
+              <button id="challengeBtn" class="secondary-btn" type="button" data-i18n="copyChallenge">Challenge</button>
+              <button id="saveCrestBtn" class="ghost-btn" type="button" data-i18n="saveCrest">Save Card</button>
+            </div>
           </div>
+          <p id="resultSubHint" class="result-subhint"></p>
           <p id="copyFeedback" class="copy-feedback" role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -131,9 +142,14 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <div class="dialog-lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
     <div class="help-game">
       <h3 data-i18n="helpHowTitle">How to Play</h3>
       <p data-i18n="helpHowBody">Swipe horizontally (or drag / press ← →) to spin the concentric rings. Every wall bounce plays the next note in the melody and charges your score multiplier. Aim the ball into the glowing gold arc to shatter the ring before it shrinks and crushes the ball. Never let the ball escape through the dark gap.</p>
+      <p data-i18n="helpAudioBody">Dynamic Synth: Clear 3 rings to unlock octave shimmer harmonies, and 5 rings to unlock kick &amp; hi-hat groove drums.</p>
       <p data-i18n="helpChallengeBody">Challenge links encode your exact melody seed and drop your friend 2 rings before the ring where you fell.</p>
     </div>
     <!-- web:install -->
@@ -162,5 +178,7 @@
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
     </footer>
   </dialog>
+
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>
 </html>

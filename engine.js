@@ -225,7 +225,10 @@
     const mode = payload.mode === 'daily' ? 'd' : 'e';
     const seed = (payload.seed >>> 0).toString(36);
     const startRing = Math.max(1, Math.floor(payload.startRing || 1));
-    const targetRing = Math.max(startRing, Math.floor(payload.targetRing || startRing));
+    const rawTarget = payload.targetRing !== undefined && payload.targetRing !== null
+      ? Math.floor(payload.targetRing)
+      : startRing;
+    const targetRing = Math.max(0, rawTarget);
     const targetScore = Math.max(0, Math.floor(payload.targetScore || 0));
     const dateKey = mode === 'd' && payload.dateKey ? String(payload.dateKey).replace(/[^0-9-]/g, '') : '';
     const base = `${mode}_${seed}_${startRing}_${targetRing}_${targetScore}`;
@@ -247,7 +250,7 @@
     if (!Number.isFinite(seed) || !Number.isFinite(startRing) || !Number.isFinite(targetRing) || !Number.isFinite(targetScore)) {
       return null;
     }
-    if (startRing < 1 || startRing > 999 || targetRing < 1 || targetRing > 999 || targetScore < 0 || targetScore > 99999999) {
+    if (startRing < 1 || startRing > 999 || targetRing < 0 || targetRing > 999 || targetScore < 0 || targetScore > 99999999) {
       return null;
     }
     const dateKey = parts[5] && /^\d{4}-\d{2}-\d{2}$/.test(parts[5]) ? parts[5] : null;
@@ -255,7 +258,7 @@
       mode,
       seed: seed >>> 0,
       startRing,
-      targetRing: Math.max(startRing, targetRing),
+      targetRing: Math.max(startRing - 1, targetRing),
       targetScore,
       dateKey
     };
@@ -304,6 +307,7 @@
       noteIndex: 0,
       bounces: 0,
       rotation: 0,
+      rawRotation: 0,
       angVel: 0,
       activeRing,
       previewRings,
@@ -330,17 +334,22 @@
 
     const inp = input || {};
     // Apply rotation from direct drag delta and/or angular velocity (keyboard)
+    let rotDelta = 0;
     if (Number.isFinite(inp.dragDelta) && inp.dragDelta !== 0) {
-      state.rotation = normalizeAngle(state.rotation + inp.dragDelta);
+      rotDelta = inp.dragDelta;
       state.angVel = clamp(inp.dragDelta / Math.max(dt, 0.008), -10, 10);
     } else if (Number.isFinite(inp.keyDir) && inp.keyDir !== 0) {
       const targetVel = inp.keyDir * 3.8;
       state.angVel += (targetVel - state.angVel) * Math.min(1, dt * 18);
-      state.rotation = normalizeAngle(state.rotation + state.angVel * dt);
+      rotDelta = state.angVel * dt;
     } else {
       state.angVel *= Math.pow(0.002, dt);
       if (Math.abs(state.angVel) < 0.005) state.angVel = 0;
-      state.rotation = normalizeAngle(state.rotation + state.angVel * dt);
+      rotDelta = state.angVel * dt;
+    }
+    if (rotDelta !== 0) {
+      state.rawRotation = (Number.isFinite(state.rawRotation) ? state.rawRotation : state.rotation) + rotDelta;
+      state.rotation = normalizeAngle(state.rotation + rotDelta);
     }
 
     // Decay screen shake & pulse
@@ -489,6 +498,17 @@
             state.ball.vx = reflected.vx;
             state.ball.vy = reflected.vy;
             state.ball.speed = Math.hypot(reflected.vx, reflected.vy);
+
+            // Safe-angle guard: ensure new ring's fatal gap does not sit directly ahead of exit trajectory
+            const outAngle = Math.atan2(reflected.vy, reflected.vx);
+            const nextGapWorld = normalizeAngle(state.rotation + nextRing.gapCenter);
+            const gapSafety = nextRing.gapHalf + 0.36;
+            const dGap = angleDiff(outAngle, nextGapWorld);
+            if (Math.abs(dGap) < gapSafety) {
+              const shift = (dGap >= 0 ? -1 : 1) * (gapSafety - Math.abs(dGap) + 0.15);
+              nextRing.gapCenter = normalizeAngle(nextRing.gapCenter + shift);
+              nextRing.goldCenter = normalizeAngle(nextRing.goldCenter + shift);
+            }
 
             // Reset multiplier (clutch keeps ×2 momentum!)
             state.multiplier = isClutch ? 2 : 1;

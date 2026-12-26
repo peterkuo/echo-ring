@@ -1,8 +1,8 @@
 # 專案交接 (`echo-ring` · 《迴響之環 ECHO RING》)
 
 ## 目標與使用情境
-- 建立全新原創單指節奏物理網頁遊戲《迴響之環 ECHO RING》（`v001 · Beta`），讓手機單指左右滑動或桌機滑鼠拖曳／方向鍵即可旋轉同心霓虹圓環，反彈演奏旋律並衝刺破環高分。
-- 支援無盡模式、每日一曲（Daily Melody Seed）與「從死前 2 環接手」URL 踢館（`#c=...`）。
+- 原創單指節奏物理網頁遊戲《迴響之環 ECHO RING》（`v002`），讓手機單指在整張舞台左右滑動或桌機滑鼠拖曳／方向鍵即可旋轉同心霓虹圓環，反彈演奏旋律並衝刺破環高分。
+- 支援無盡模式、每日一曲（Daily Melody Seed）與「從死前 2 環接手」URL 踢館（`#c=...`），並支援原生分享與聲波紋章戰績卡 PNG 匯出。
 
 ## 使用者已確認的偏好、專案例外及原因
 - 已授權實作、`git` 提交與 `gh` 推送發布 GitHub Pages（試玩版 `v001 · Beta`）。
@@ -43,10 +43,12 @@
 - `site.js` 已配置 GoatCounter `/echo-ring/`（僅公開正式站生效，離線與本機不送出）。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：全部通過（18/18 PASS）。
-- Node 物理與確定性驗證（反射、角度正規化、缺口／金弧判定、種子確定性、踢館編解碼、長時間模擬無 NaN）：全部通過。
-- 無頭瀏覽器煙霧測試（`1280×800` 與 `390×844` 零水平溢出、`0 console.error`、互動流程）：已驗證。
-- 實機待測：iOS Safari / Android Chrome 真機觸控手感與 WebAudio 延遲微調。
+- **v002（2026-12-26 依 `docs/REVIEW.md` 修繕）**：
+  - Top 1：滑動熱區從 `#arena` 擴大至整張 `.stage-wrap`；撤除阻擋舞台的 `#readyOverlay` 大字遮罩，改為無遮罩「滑動／方向鍵即開球」搭配 Canvas 內金弧／缺口短標籤（開球 3 秒自動淡出）；以連續 `rawRotation` 修正第二預覽環跨 `2π` 跳閃 Bug；新增破環後新環缺口安全角保護、進行中模式切換二次確認防誤觸、死亡 `380ms` 短暫定格與 `350ms` 空白鍵／Enter 防誤觸冷卻。
+  - Top 2：將 `#language` 18 語系選單收進「？」對話框（並補齊 `zh-CN` 遊戲文案）；`#version` 撤除膠囊改回純文字；全面去 Emoji（`#muteBtn` 改幾何 SVG、橫幅與結算去 Emoji）；守住手機 `.icon-btn` `44×44px` 熱區（R100）；主按鈕與模式膠囊收斂為單一純色 `#38f2ff`；新增 3 層動態編曲進度點（旋律／3環泛音／5環鼓組）。
+  - Top 3：修正 `ringsCleared <= 1` 踢館環數邊界並移除橫幅無效分數顯示；`#challengeBtn` 優先喚起行動端 `navigator.share`（桌機 Fallback 複製連結）；新增一鍵匯出 `720×960` 聲波紋章戰績卡 PNG；新增 Top Layer Popover Toast（R098）。
+  - 測試驗證：`node tools/offline.mjs` 重建 `offline.html`、`node --test tools/verify.mjs`（18/18 PASS）、`stability-lint.mjs`（0 error / 0 warn）、`stability-smoke.mjs`（5/5 gates PASS）、Node 引擎邊界驗證全數通過。
+- 實機待測：iOS Safari / Android Chrome 真機觸控手感與 `navigator.share` 體驗微調。
 
 ## 已知限制與下一步
-- 目前為 `v001 · Beta` 試玩版；後續可視玩家回饋微調收縮曲線、增加更多旋律包或無盡連擊視覺特效。
+- 目前為 `v002`；後續可視玩家回饋擴充更具辨識度的旋律樂章包。

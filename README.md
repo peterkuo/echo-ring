@@ -1,6 +1,6 @@
 # ECHO RING（迴響之環）
 
-> `v001 · Beta` · Single-finger rhythm physics web game by TaiOne.
+> `v002` · Single-finger rhythm physics web game by TaiOne.
 
 Spin concentric neon rings to bounce the melody ball, charge your multiplier off solid walls, shatter the glowing gold arc before the ring shrinks and crushes you, and avoid the fatal gap.
 
