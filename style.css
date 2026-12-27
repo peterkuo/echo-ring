@@ -20,6 +20,7 @@
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
 @supports (height: 1svh) {
   :root { --top-gap: clamp(18px, 3svh, 40px); }
 }

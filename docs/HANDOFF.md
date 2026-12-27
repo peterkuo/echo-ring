@@ -52,3 +52,5 @@
 
 ## 已知限制與下一步
 - 目前為 `v002`；後續可視玩家回饋擴充更具辨識度的旋律樂章包。
+
+- 2026-12-27 (v003): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
